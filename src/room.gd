@@ -194,16 +194,22 @@ static func note(b: Block, rows: Array) -> void:
 
 
 ## A torn strip with a line cut into it, propped in front of whoever spoke.
-static func slip(b: Block, text: String) -> void:
+static func slip(b: Block, text: String, wide: float, to: Vector2) -> void:
 	const SIZE := 19.0
-	var rows := Letters.wrap(text, SIZE, 400.0)
+	var rows := Letters.wrap(text, SIZE, wide)
 	var w := 0.0
 	for r in rows:
 		w = maxf(w, Letters.width(r, SIZE))
 	var hw := w * 0.5 + 26.0
 	var h := 26.0 + rows.size() * 37.0
+	# a tongue of paper toward whoever said it
+	var from := Vector2(clampf(to.x, -hw + 34, hw - 34), clampf(to.y, -h * 0.6, -14.0))
+	var side := (to - from).orthogonal().normalized()
+	b.fill(PackedVector2Array([from + side * 26.0, from - side * 26.0, to + (to - from).normalized() * 12.0]), Palette.INK)
+	var tongue := PackedVector2Array([from + side * 17.0, from - side * 17.0, to])
 	b.fill(b.whittle(Block.pts([-hw - 9, -h - 7, hw + 6, -h - 12, hw + 11, 8, -hw - 5, 10]), true, 20, 3), Palette.INK)
 	b.fill(b.whittle(Block.pts([-hw, -h, hw * 0.3, -h + 3, hw - 2, -h - 4, hw + 1, -h * 0.5, hw - 5, 0, -hw * 0.2, -3, -hw + 3, 2, -hw + 7, -h * 0.55]), true, 20, 2), Palette.PAPER)
+	b.fill(tongue, Palette.PAPER)
 	for i in rows.size():
 		var x := -Letters.width(rows[i], SIZE) * 0.5 + b.rng.randf_range(-5, 5)
 		Letters.put(b, rows[i], Vector2(x, -h + 37.0 + i * 37.0), SIZE)

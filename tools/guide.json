@@ -1,0 +1,24 @@
+{
+  "title": "Captain's Cut",
+  "sub": "How it looks",
+  "heads": {
+    "ink": "Four inks", "line": "The line", "cuts": "One cut for each material",
+    "stars": "One shape for each star", "hands": "Nobody shares hands", "things": "Something wrong with every item",
+    "letters": "Lettering", "move": "Eight steps a second", "never": "Never"
+  },
+  "inks": [
+    ["Ink", "26 21 18", "Lines, wall, iron"],
+    ["Paper", "214 191 130", "Skin, wood, page"],
+    ["Brick", "160 66 42", "Cloth, stains, debt"],
+    ["Blue", "92 122 132", "Cloth, stubble, tin"]
+  ],
+  "slip": ["Red slips up and right.", "Blue slips down and left."],
+  "line": ["No", "Yes", "Light", "Thin toward the light.", "Fat away from it.", "Two cuts, never parallel."],
+  "cuts": ["Wood", "Skin", "Wool", "Cloth", "Iron", "Hair"],
+  "stars": ["Ebbe. A slab.", "Nan. A dumpling.", "Clement. A beak."],
+  "hands": ["Burnt stubs", "Dough", "Knuckles"],
+  "letters": ["ABCDEFGHIJKLMNOPRSTUVWY", "abcdefghijklmnopqrstuvwxyz", "0123456789 .,'!?:-"],
+  "say": "Powder's wet.",
+  "move": ["Old face ducks", "New face jumps", "Lands"],
+  "never": ["Gradients, glow, gloss.", "Soft edges, round panels.", "Perfect symmetry.", "Heroic poses."]
+}

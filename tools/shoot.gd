@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --path . -s tools/shoot.gd -- moods ebbe out.png
 
 const Sheet := preload("res://tools/sheet.gd")
+const Guide := preload("res://tools/guide.gd")
 
 
 func _init() -> void:
@@ -17,6 +18,9 @@ func _go() -> void:
 		# the real scene; extra words are stars to click, in order
 		sheet = load("res://scenes/table.tscn").instantiate()
 		view.size = Vector2i(1920, 1080)
+	elif a[0] == "guide":
+		sheet = Guide.new()
+		view.size = sheet.sheet_size()
 	else:
 		sheet = Sheet.new()
 		sheet.kind = a[0]

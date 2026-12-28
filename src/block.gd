@@ -12,6 +12,10 @@ var points := PackedVector2Array()
 var colors := PackedColorArray()
 var xf := Transform2D.IDENTITY
 var rng := RandomNumberGenerator.new()
+## Set by face_aside: how far a head is turned, and the head's own space.
+var _aside := 0.0
+var _round := 1.0
+var _head := Transform2D.IDENTITY
 
 
 func _init(cut_seed := 1) -> void:
@@ -37,12 +41,34 @@ func stamp_black(on: CanvasItem) -> void:
 # --- raw geometry ---------------------------------------------------------
 
 func _tri(a: Vector2, b: Vector2, c: Vector2, col: Color) -> void:
-	points.append(xf * a)
-	points.append(xf * b)
-	points.append(xf * c)
+	points.append(_place(a))
+	points.append(_place(b))
+	points.append(_place(c))
 	colors.append(col)
 	colors.append(col)
 	colors.append(col)
+
+
+func _place(p: Vector2) -> Vector2:
+	p = xf * p
+	if _aside == 0.0:
+		return p
+	var q := _head.affine_inverse() * p
+	if absf(q.x) < _round:
+		q.x += _aside * (1.0 - pow(q.x / _round, 2.0))
+	return _head * q
+
+
+## Turn whatever is cut next as if it sat on a head this wide. The far side
+## bunches up, the near side opens out. face_front puts it back.
+func face_aside(by: float, half_width: float) -> void:
+	_aside = by
+	_round = half_width
+	_head = xf
+
+
+func face_front() -> void:
+	_aside = 0.0
 
 
 func fill(poly: PackedVector2Array, col: Color, slip := Vector2.ZERO) -> void:
@@ -108,7 +134,9 @@ func whittle(p: PackedVector2Array, closed := true, step := 13.0, amp := 1.5) ->
 
 # --- marks ----------------------------------------------------------------
 
-## An ink line round a shape. Heavier on the side away from the light.
+## What the knife left standing round a shape. Each side of the line is its own
+## cut, so the two never run parallel. Nearly gone toward the light, fat away
+## from it, and split where the wood gave way.
 func edge(p: PackedVector2Array, w: float, closed := true, col := Palette.INK) -> void:
 	var n := p.size()
 	if n < 2:
@@ -116,20 +144,38 @@ func edge(p: PackedVector2Array, w: float, closed := true, col := Palette.INK) -
 	var turn := 1.0
 	if closed and Geometry2D.is_polygon_clockwise(p):
 		turn = -1.0
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	var gone: Array[bool] = []
+	var press_out := 1.0
+	var press_in := 1.0
+	var skip := 0
+	var most := maxf(sqrt(area(p)) * 0.085, w * 0.7) if closed else w
 	for i in n:
 		var before := p[(i - 1 + n) % n] if closed or i > 0 else p[i]
 		var after := p[(i + 1) % n] if closed or i < n - 1 else p[i]
 		var side := (after - before).orthogonal().normalized() * turn
-		var shade := 0.5 - 0.5 * side.dot(LIGHT)
-		var half := w * 0.5 * lerpf(0.55, 1.45, shade) * rng.randf_range(0.8, 1.2)
-		left.append(p[i] + side * half)
-		right.append(p[i] - side * half)
+		var shade := smoothstep(0.1, 0.95, 0.5 - 0.5 * side.dot(LIGHT))
+		if rng.randf() < 0.4:
+			press_out = rng.randf_range(0.45, 1.35)
+		if rng.randf() < 0.4:
+			press_in = rng.randf_range(0.4, 1.6)
+		var out_by := w * 0.5 * lerpf(0.5, 1.0, shade) * press_out
+		var in_by := w * 0.5 * lerpf(0.3, 2.3, shade) * press_in
+		in_by = minf(in_by, most)
+		outer.append(p[i] + side * out_by)
+		inner.append(p[i] - side * in_by)
+		if skip > 0:
+			skip -= 1
+		elif w >= 6.0 and n > 12 and shade < 0.3 and rng.randf() < 0.07:
+			skip = rng.randi_range(1, 2)
+		gone.append(skip > 0)
 	for i in (n if closed else n - 1):
+		if gone[i]:
+			continue
 		var j := (i + 1) % n
-		_tri(left[i], right[i], right[j], col)
-		_tri(left[i], right[j], left[j], col)
+		_tri(outer[i], inner[i], inner[j], col)
+		_tri(outer[i], inner[j], outer[j], col)
 
 
 ## One pass of the gouge: starts at w0, swells, runs out at w1.
@@ -147,9 +193,9 @@ func cut(p: PackedVector2Array, w0: float, w1: float, col := Palette.INK) -> voi
 		if i > 0:
 			run += p[i - 1].distance_to(p[i])
 		var side := (p[mini(i + 1, n - 1)] - p[maxi(i - 1, 0)]).orthogonal().normalized()
-		var half := 0.5 * lerpf(w0, w1, run / maxf(total, 0.01)) * rng.randf_range(0.82, 1.18)
-		var l := p[i] + side * half
-		var r := p[i] - side * half
+		var half := 0.5 * lerpf(w0, w1, run / maxf(total, 0.01))
+		var l := p[i] + side * half * rng.randf_range(0.55, 1.4)
+		var r := p[i] - side * half * rng.randf_range(0.55, 1.4)
 		if i > 0:
 			_tri(pl, pr, r, col)
 			_tri(pl, r, l, col)
@@ -160,7 +206,7 @@ func cut(p: PackedVector2Array, w0: float, w1: float, col := Palette.INK) -> voi
 func line(flat: Array, w0: float, w1: float, col := Palette.INK) -> void:
 	var p := pts(flat)
 	if p.size() > 2:
-		p = curve(p, false, 4)
+		p = curve(p, false, 3)
 	cut(p, w0, w1, col)
 
 
@@ -267,7 +313,9 @@ func chips(poly: PackedVector2Array, count: int, size: float, col: Color) -> voi
 
 ## Paper cut-out, color plate knocked off register, then the ink line.
 func shape(p: PackedVector2Array, tint: Color, w := 6.0, amp := 1.5) -> PackedVector2Array:
-	var cutout := whittle(p, true, 13.0, amp)
+	# big shapes get long flat facets, small ones short
+	var step := clampf(sqrt(area(p)) / 10.0, 11.0, 25.0)
+	var cutout := whittle(p, true, step, amp * step / 12.0)
 	fill(cutout, Palette.PAPER)
 	if tint == Palette.INK:
 		fill(cutout, tint)

@@ -29,24 +29,24 @@ static func arm(b: Block, joints: Array, tint: Color) -> void:
 		for q in p:
 			lit.append(q + Block.LIGHT * 6.0)
 		b.fill(b.whittle(lit, true, 20, 2), Palette.PAPER)
-	b.shape(p, tint, 8)
-	# creases gather at the bend
+	# the inside of a sharp bend folds over itself; keep only the outline
+	var whole := PackedVector2Array()
+	for part: PackedVector2Array in Geometry2D.offset_polygon(p, 0.5):
+		if Block.area(part) > Block.area(whole):
+			whole = part
+	b.shape(whole, tint, 8)
+	if tint == Palette.PAPER:
+		return
+	# cloth pulls in long folds from the inside of the elbow
 	var bend := mid.size() / 2
-	var line := Palette.PAPER if tint == Palette.INK else Palette.INK
-	for k: int in [0, 3]:
-		var i := clampi(bend - 2 + k, 1, mid.size() - 2)
-		var inner := left[i] if left[bend].distance_to(mid[0]) + left[bend].distance_to(mid[-1]) \
-				< right[bend].distance_to(mid[0]) + right[bend].distance_to(mid[-1]) else right[i]
-		if tint != Palette.PAPER:
-			b.cut(PackedVector2Array([inner.lerp(mid[i], 0.1), mid[i]]), 8, 1, line)
-	b.cut(right.slice(1, right.size() - 3) if tint == Palette.INK else _pull(right, mid, 0.28).slice(1, right.size() - 4), 2, 7, line)
-
-
-static func _pull(a: PackedVector2Array, to: PackedVector2Array, k: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for i in a.size():
-		out.append(a[i].lerp(to[i], k))
-	return out
+	var crook := mid[bend]
+	var pull := (mid[0] + mid[-1]) * 0.5 - crook
+	var ink := Palette.PAPER if tint == Palette.INK else Palette.INK
+	var root := crook + pull.normalized() * wide[bend].x * 0.55
+	for k: Array in [[-0.95, 1.25, 9.0], [0.25, 1.0, 6.0], [1.15, 1.4, 8.0]]:
+		var way := (-pull).normalized().rotated(k[0])
+		var tip: Vector2 = root + way * wide[bend].x * k[1]
+		b.cut(PackedVector2Array([root + way * 7.0, root.lerp(tip, 0.5) + way.orthogonal() * 3.0, tip]), k[2], 0.6, ink)
 
 
 static func _finger(b: Block, who: String, base: Vector2, turn: float, reach: float) -> void:
@@ -81,13 +81,15 @@ static func open(b: Block, who: String, at: Vector2, turn: float, flip: float, s
 	_finger(b, who, Vector2(-w * 0.8, 10), -0.95 - spread, reach * 0.8)
 	for i in 4:
 		var k := i - 1.5
-		var long: float = reach * [0.92, 1.1, 1.03, 0.78][i]
+		# two fingers keep together, the rest wander
+		var stray: float = [-0.13, 0.05, -0.04, 0.17][i] + b.rng.randf_range(-0.05, 0.05)
+		var long: float = reach * [0.86, 1.1, 1.0, 0.72][i] * b.rng.randf_range(0.92, 1.06)
 		if who == "ebbe" and i == 2:
 			long = reach * 0.5   # gun three
 		if i >= up:
 			b.blob([k * fat - fat * 0.5, -fat * 0.4, k * fat, -fat * 1.35, k * fat + fat * 0.5, -fat * 0.4], Palette.PAPER, 5)
 		else:
-			_finger(b, who, Vector2(k * fat * 0.98, -fat * 0.6), k * spread, long)
+			_finger(b, who, Vector2(k * fat * 0.98, -fat * 0.6), k * spread + stray, long)
 	b.blob([-w, -6, -w * 0.5, -fat * 0.75, w * 0.5, -fat * 0.75, w, -4, w * 0.95, w * 0.8, w * 0.5, w * 1.25, -w * 0.5, w * 1.25, -w * 0.95, w * 0.7], Palette.PAPER, 7)
 	if not back:
 		b.line([-w * 0.5, w * 0.1, -w * 0.1, w * 0.35, 0, w * 0.8], 3, 5)
@@ -126,3 +128,29 @@ static func fist(b: Block, who: String, at: Vector2, turn: float, flip: float) -
 ## A hand lying on wood, fingers toward us.
 static func flat(b: Block, who: String, at: Vector2, turn: float, flip: float) -> void:
 	open(b, who, at, PI + turn, flip, 0.12, 4, true)
+
+
+## Nan's hand held out flat for whatever she's owed. Fingers to the left.
+static func beg(b: Block, at: Vector2, turn: float) -> void:
+	var keep := b.xf
+	b.xf = b.xf * Transform2D(turn, at)
+	b.blob([70, -26, 20, -22, -20, -8, -58, -18, -88, -28, -98, -16, -78, 4, -30, 26, 30, 36, 72, 28], Palette.PAPER, 9)
+	b.line([-90, -10, -50, 4, -10, 14], 5, 1)
+	b.line([-64, 6, -30, 18], 5, 1)
+	b.line([-12, -4, 18, 2, 44, -2], 1, 5)
+	b.blob([34, -18, 10, -36, -8, -54, -26, -54, -24, -38, -6, -20, 8, -4, 30, 0], Palette.PAPER, 7)
+	b.line([-20, -49, -12, -45], 3, 2)
+	b.xf = keep
+
+
+## Clement's wrist gives out and the fingers hang in the curls.
+static func droop(b: Block, at: Vector2, turn: float) -> void:
+	var keep := b.xf
+	b.xf = b.xf * Transform2D(turn, at)
+	_finger(b, "clement", Vector2(-34, -40), -0.75, 40)
+	b.blob([18, 30, 26, -14, 10, -44, -24, -56, -52, -44, -56, -26, -30, -12, -10, -4, -10, 28], Palette.PAPER, 7)
+	_finger(b, "clement", Vector2(-20, -22), PI - 0.1, 50)
+	_finger(b, "clement", Vector2(-36, -28), PI + 0.12, 62)
+	_finger(b, "clement", Vector2(-50, -36), PI + 0.42, 54)
+	b.line([-40, -44, -14, -40, 8, -20], 2, 4)
+	b.xf = keep

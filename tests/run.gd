@@ -56,6 +56,13 @@ func _text() -> void:
 					"no source for: " + l.say)
 			ok(l.face in Face.MOODS, "unknown face on: " + l.say)
 			_can_print(l.say)
+	# Nan tells, Clement asks. Hide the names and you can still say who it is
+	var asks := {"nan": 0, "clement": 0}
+	for who: String in asks:
+		for l: Dictionary in all.stars[who].lines:
+			asks[who] += int(l.say.contains("?"))
+	ok(asks.nan <= 1, "Nan asks %d times, one is her limit" % asks.nan)
+	ok(asks.clement >= 10, "Clement asks at least ten times (%d)" % asks.clement)
 	for t: String in all.note + all.map + all.items.values():
 		ok(LineRules.faults(t).is_empty(), "text: " + t)
 		_can_print(t)

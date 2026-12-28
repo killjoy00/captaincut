@@ -2,12 +2,12 @@ class_name Ebbe
 ## Gunner, 44. A slab. Wool in the ears, nose broken twice on one hatch.
 
 const POSE := {
-	"pleased": {"tilt": 0.03, "drop": 0, "wide": 1.0, "tall": 1.0, "lean": 0.0},
-	"angry": {"tilt": 0.0, "drop": -4, "wide": 1.03, "tall": 1.07, "lean": 0.0},
-	"greedy": {"tilt": -0.05, "drop": 30, "wide": 1.02, "tall": 0.88, "lean": 0.08},
-	"suspicious": {"tilt": 0.17, "drop": 8, "wide": 1.0, "tall": 0.98, "lean": -0.1},
-	"hurt": {"tilt": -0.13, "drop": 34, "wide": 0.93, "tall": 0.84, "lean": -0.04},
-	"lying": {"tilt": -0.02, "drop": -10, "wide": 0.97, "tall": 1.04, "lean": 0.03},
+	"pleased": {"tilt": 0.03, "drop": 0, "wide": 1.0, "tall": 1.0, "lean": 0.0, "aside": 28},
+	"angry": {"tilt": 0.0, "drop": -4, "wide": 1.03, "tall": 1.07, "lean": 0.0, "aside": 0},
+	"greedy": {"tilt": -0.05, "drop": 30, "wide": 1.02, "tall": 0.88, "lean": 0.08, "aside": 36},
+	"suspicious": {"tilt": 0.17, "drop": 8, "wide": 1.0, "tall": 0.98, "lean": -0.1, "aside": -38},
+	"hurt": {"tilt": -0.13, "drop": 34, "wide": 0.93, "tall": 0.84, "lean": -0.04, "aside": 0},
+	"lying": {"tilt": -0.02, "drop": -10, "wide": 0.97, "tall": 1.04, "lean": 0.03, "aside": 0},
 }
 
 
@@ -51,17 +51,29 @@ static func _head(b: Block, mood: String) -> void:
 	var keep := b.xf
 	b.xf = b.xf * Transform2D(0, Vector2(0, pose.drop)) \
 			* Transform2D(0, Vector2(0, -230)) * Transform2D(pose.tilt, Vector2.ZERO) * Transform2D(0, Vector2(0, 230))
+	if mood == "hurt":
+		# turns his back on their mouths, so he can't hear any more of it
+		_side(b)
+		b.xf = keep
+		return
+	var aside: float = pose.aside
 	var skull := [-92, -524, -80, -548, -44, -552, -34, -566, -14, -564, -8, -553, 68, -546, 86, -528, 88, -470, 94, -410, 104, -350, 128, -300, 126, -226, 96, -188, 30, -178, -50, -180, -106, -196, -136, -236, -130, -300, -108, -350, -100, -420, -94, -490]
+	b.face_aside(aside, 142)
 	b.margin(skull, 11)
+	b.face_front()
 	# raw wool, pushed in and coming back out
-	_wool(b, Vector2(-112, -384), PI, 20, 62)
-	_wool(b, Vector2(106, -386), 0.0, 15, 44)
+	if aside <= 0.0:
+		_ear(b, -1, aside)
+	if aside >= 0.0:
+		_ear(b, 1, aside)
+	b.face_aside(aside, 142)
 	b.blob(skull, Palette.PAPER, 10)
-	# ears, both boxed flat
-	b.blob([-92, -416, -114, -424, -124, -396, -118, -362, -98, -350], Palette.PAPER, 5)
-	b.line([-102, -404, -112, -392, -106, -370], 3, 2)
-	b.blob([90, -412, 108, -418, 116, -392, 112, -366, 98, -352], Palette.PAPER, 5)
-	b.line([100, -400, 107, -386, 102, -370], 3, 2)
+	b.face_front()
+	if aside > 0.0:
+		_ear(b, -1, aside)
+	elif aside < 0.0:
+		_ear(b, 1, aside)
+	b.face_aside(aside, 142)
 	# blue chin, shaved last week
 	var jaw := Block.curve(Block.pts([-120, -286, -84, -280, -56, -292, 0, -286, 50, -292, 84, -272, 118, -282, 120, -228, 90, -194, 20, -184, -60, -188, -116, -214, -130, -246]))
 	b.fill(b.whittle(jaw, true, 16, 4), Palette.BLUE, Block.SLIP_BLUE)
@@ -89,6 +101,9 @@ static func _head(b: Block, mood: String) -> void:
 		b.fill(PackedVector2Array([p + Vector2(-s, 0), p + Vector2(0, -s), p + Vector2(s, 1), p + Vector2(0, s)]), Palette.INK)
 	_eyes(b, mood)
 	# the nose, left then right then left again
+	b.face_front()
+	var flat := b.xf
+	b.xf = b.xf * Transform2D(0, Vector2(aside * 1.3, 0))
 	var nose := Block.pts([-20, -440, 6, -436, 26, -406, 12, -380, 12, -354, 38, -332, 32, -306, 2, -296, -38, -302, -58, -320, -50, -344, -24, -358, -10, -380, -6, -402])
 	b.fill(Block.curve(nose, true, 3), Palette.PAPER)
 	b.line([6, -438, 28, -406, 13, -380, 13, -354, 40, -332, 34, -306, 18, -298], 6, 9)
@@ -98,6 +113,8 @@ static func _head(b: Block, mood: String) -> void:
 	b.wedges([-56, -314, -30, -302, 4, -296], [-46, -326, -24, -318, 4, -314], 7, 5)
 	b.line([-14, -416, 10, -422], 5, 1)
 	b.line([-14, -406, 6, -409], 4, 1)
+	b.xf = flat
+	b.face_aside(aside, 142)
 	var lift := b.xf
 	b.xf = b.xf * Transform2D(0, Vector2(-2, 8))
 	_mouth(b, mood)
@@ -108,7 +125,70 @@ static func _head(b: Block, mood: String) -> void:
 	else:
 		b.line([-56, -492, -10, -498, 44, -490], 3, 4)
 		b.line([-40, -512, 0, -518, 34, -510], 2, 3.5)
+	b.face_front()
 	b.xf = keep
+
+
+## One ear, boxed flat, with the wool in it. It rides round as he turns.
+static func _ear(b: Block, side: int, aside: float) -> void:
+	var keep := b.xf
+	var near := aside * side < 0.0
+	b.xf = b.xf * Transform2D(0, Vector2(aside * (0.5 if near else 0.4), 0))
+	if side < 0:
+		if not near:
+			_wool(b, Vector2(-112, -384), PI, 20, 62)
+		b.blob([-88, -418, -114, -426, -126, -396, -118, -360, -94, -348, -84, -380], Palette.PAPER, 6)
+		b.line([-98, -406, -112, -392, -104, -368], 4, 2)
+		if near:
+			_wool(b, Vector2(-100, -384), PI, 16, 58)
+	else:
+		if not near:
+			_wool(b, Vector2(106, -386), 0.0, 15, 44)
+		b.blob([86, -414, 108, -420, 118, -392, 112, -364, 96, -350, 82, -380], Palette.PAPER, 6)
+		b.line([98, -402, 108, -386, 100, -368], 4, 2)
+		if near:
+			_wool(b, Vector2(98, -386), 0.0, 14, 46)
+	b.xf = keep
+
+
+## Side on, facing left.
+static func _side(b: Block) -> void:
+	var skull := [-88, -528, -70, -550, -40, -552, -28, -566, -10, -562, 66, -548, 90, -526, 100, -470, 104, -410, 98, -352, 112, -320, 126, -250, 116, -190, 40, -178, -40, -182, -104, -196, -126, -222, -112, -248, -126, -264, -112, -286, -104, -300, -148, -302, -168, -318, -152, -346, -112, -372, -122, -396, -94, -424, -112, -446, -100, -480]
+	b.margin(skull, 11)
+	b.blob(skull, Palette.PAPER, 10)
+	var jaw := Block.curve(Block.pts([-104, -288, -64, -300, -20, -290, 14, -318, 34, -344, 50, -310, 66, -250, 74, -192, 20, -184, -60, -186, -110, -202, -120, -224, -106, -248, -118, -264]))
+	b.fill(b.whittle(jaw, true, 16, 4), Palette.BLUE, Block.SLIP_BLUE)
+	b.rake(jaw, 1.2, 9, 3.4, Palette.INK, 0.55, 14)
+	for i in 30:
+		var x := -100.0 + i * 5.3 + b.rng.randf_range(-2, 2)
+		b.line([x, -284, x + b.rng.randf_range(-2, 3), -296 - b.rng.randf_range(0, 14)], 3.5, 1.5, Palette.BLUE if i % 3 else Palette.INK)
+	# rolls at the back of the neck, and the dark behind him
+	b.line([112, -318, 84, -312, 66, -320], 9, 2)
+	b.line([122, -262, 92, -254, 76, -262], 9, 2)
+	b.wedges([86, -536, 100, -470, 104, -410, 98, -352, 114, -310, 122, -240], [52, -520, 72, -470, 78, -410, 74, -356, 88, -306, 90, -240], 26, 9)
+	for i in 9:
+		b.line([-46 + i * 13, -544, -46 + i * 13 + b.rng.randf_range(-4, 4), -526], 3, 1)
+	for i in 40:
+		var p := Vector2(-22, -334) + Vector2.from_angle(b.rng.randf() * TAU) * Vector2(34, 34) * sqrt(b.rng.randf())
+		var s := b.rng.randf_range(1.6, 4.2)
+		b.fill(PackedVector2Array([p + Vector2(-s, 0), p + Vector2(0, -s), p + Vector2(s, 1), p + Vector2(0, s)]), Palette.INK)
+	# both breaks show from here
+	b.line([-94, -424, -104, -410, -96, -390, -84, -376], 4, 8)
+	b.line([-146, -318, -128, -330, -112, -314, -118, -304], 5, 8)
+	b.wedges([-164, -314, -130, -302, -104, -300], [-150, -330, -122, -326, -100, -322], 7, 7)
+	# lids down
+	Face.eye(b, Vector2(-66, -412), 36, 18, 0.1, 0.6, Vector2(-8, 8), -0.12, 7)
+	Face.brow(b, [-104, -432, -70, -446, -34, -428], 18, 10, 7)
+	b.line([-84, -390, -62, -382, -44, -392], 3, 5)
+	b.line([-76, -378, -58, -372], 3, 1)
+	b.line([-94, -500, -50, -506, -10, -498], 5, 1)
+	b.line([-98, -478, -60, -484, -24, -476], 5, 1)
+	# mouth pulled down
+	b.line([-120, -274, -92, -272, -66, -254], 8, 5)
+	b.line([-54, -290, -46, -262, -54, -240], 2, 6)
+	b.blob([12, -418, 42, -426, 60, -396, 48, -358, 24, -346, 10, -376], Palette.PAPER, 7)
+	b.line([24, -408, 44, -396, 36, -370], 5, 2)
+	_wool(b, Vector2(34, -384), 0.4, 15, 50)
 
 
 static func _wool(b: Block, at: Vector2, way: float, count: int, reach: float) -> void:
@@ -239,8 +319,8 @@ static func hands(b: Block, mood: String) -> void:
 		"suspicious":
 			# cups the ear, wool and all
 			_onion(b, Vector2(-120, -8), true)
-			_sleeve(b, [[176, -150, 46], [282, -92, 50], [268, -190, 38], [214, -286, 28]])
-			Hands.open(b, "ebbe", Vector2(186, -334), -0.5, 1, 0.04)
+			_sleeve(b, [[176, -150, 46], [282, -92, 50], [262, -200, 38], [196, -282, 30]])
+			Hands.open(b, "ebbe", Vector2(170, -338), -0.3, 1, 0.0, 4, true)
 		"hurt":
 			# hands under the table, onion left where it was
 			_onion(b, Vector2(96, 4), true)

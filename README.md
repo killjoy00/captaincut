@@ -15,7 +15,7 @@ Checks (set `GODOT` if the binary isn't called `godot4`):
 tests/run.sh
 ```
 
-Review pictures (`screen`, `faces`, `black`, `items`, or `moods nan`):
+Review pictures (`guide`, `screen`, `faces`, `black`, `items`, or `moods nan`):
 
 ```bash
 godot4 --path . -s tools/shoot.gd -- faces out.png

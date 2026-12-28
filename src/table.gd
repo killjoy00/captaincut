@@ -6,11 +6,17 @@ const SCALE := {"ebbe": 0.94, "clement": 0.94, "nan": 0.9}
 const SEATS := {"ebbe": Vector2(322, 562), "clement": Vector2(1290, 562), "nan": Vector2(814, 562)}
 ## Where each thing was dropped, and how big it is. Back to front.
 const LOOT := {
-	"timber": [196, 742, 1.18], "medicine": [672, 706, 1.14], "gun": [1086, 724, 1.14],
+	"timber": [196, 742, 1.18], "medicine": [672, 706, 1.14], "gun": [1114, 726, 1.12],
 	"powder": [1510, 724, 1.2], "clock": [1508, 598, 0.9], "rum": [792, 752, 1.04],
 	"map": [600, 784, 1.2], "ruby": [418, 806, 1.05], "coins": [906, 814, 1.02], "silk": [1240, 772, 1.1],
 }
 const CRATES: Array[Vector2] = [Vector2(268, 1034), Vector2(664, 1050), Vector2(1106, 1030), Vector2(1590, 1052)]
+## Where a slip is pinned on the wall, how wide it may run, and who it points at.
+const SLIPS := {
+	"ebbe": [Vector2(614, 134), 262.0, Vector2(450, 292)],
+	"nan": [Vector2(832, 104), 590.0, Vector2(838, 136)],
+	"clement": [Vector2(1700, 322), 300.0, Vector2(1492, 262)],
+}
 const TILT: Array[float] = [0.012, -0.035, 0.018, 0.05]
 
 var mood := {"ebbe": 3, "nan": 2, "clement": 5}
@@ -110,9 +116,9 @@ func poke(who: String) -> void:
 func speak(who: String, text: String) -> void:
 	line = text
 	_slip = Block.new(hash(text))
-	var seat: Vector2 = SEATS[who]
-	_slip.xf = Transform2D(_slip.rng.randf_range(-0.02, 0.02), Vector2(seat.x, seat.y + 4))
-	Room.slip(_slip, text)
+	var pin: Array = SLIPS[who]
+	_slip.xf = Transform2D(_slip.rng.randf_range(-0.02, 0.02), pin[0])
+	Room.slip(_slip, text, pin[1], pin[2] - pin[0])
 
 
 func _cut(who: String, m: int, print_no: int, blink: bool) -> Array:

@@ -268,20 +268,35 @@ static func _clock(b: Block) -> void:
 
 
 static func _gun(b: Block) -> void:
-	_under(b, 20, 92, 4)
+	_under(b, 30, 104, 4)
 	# sawn off with the bit of rail it was bolted to
-	b.slab([-52, -18, 58, -22, 62, 6, -50, 10], Palette.PAPER, 7)
-	b.line([-44, -6, 0, -4, 52, -8], 3, 5)
-	b.line([-30, 3, 20, 2], 1, 4)
-	b.slab([-14, -56, -4, -58, 2, -36, 16, -36, 24, -62, 34, -60, 28, -28, 18, -22, 18, -12, 0, -12, 0, -22, -8, -28], Palette.INK, 5)
-	# barrel, pointing up and left at nobody in particular
-	b.slab([-112, -98, -100, -136, -84, -132, -76, -122, 58, -94, 76, -72, 70, -44, 44, -36, -84, -90, -94, -92], Palette.INK, 7)
-	b.line([-74, -114, -16, -100, 48, -84], 3, 6, Palette.PAPER)
-	b.rake(Block.pts([-90, -100, 40, -66, 50, -52, 34, -54, -88, -94]), 0.26, 6, 3, Palette.PAPER, 0.5, 26)
-	for r in [[-46, -78, -36, -116], [16, -56, 27, -102]]:
-		b.line(r, 13, 12)
-		b.line([r[0] + 3, r[1] - 6, r[2] - 1, r[3] + 7], 3, 3, Palette.PAPER)
-	b.blob([-118, -112, -112, -132, -100, -138, -96, -124, -102, -104, -112, -96], Palette.PAPER, 6)
-	b.fill(Block.pts([-112, -113, -106, -127, -101, -124, -106, -106]), Palette.INK)
-	b.line([64, -56, 88, -44, 108, -48, 122, -40], 11, 8)
-	b.blob([114, -50, 128, -50, 134, -38, 124, -30, 112, -36], Palette.INK, 4)
+	b.slab([-64, -20, 60, -24, 66, 8, -60, 12], Palette.PAPER, 7)
+	b.line([-54, -6, 0, -4, 52, -8], 3, 5)
+	b.line([-30, 4, 20, 3], 1, 4)
+	b.slab([-12, -28, 26, -30, 24, -16, -10, -14], Palette.INK, 5)
+	b.slab([-2, -52, 16, -52, 14, -24, 0, -24], Palette.INK, 5)
+	# thick at the back, where the bang is
+	b.slab([-88, -122, -50, -126, 30, -140, 78, -142, 96, -118, 98, -80, 82, -54, 32, -50, -50, -72, -88, -76], Palette.INK, 7)
+	b.blob([92, -114, 112, -118, 124, -100, 114, -84, 94, -86], Palette.INK, 6)
+	b.line([98, -108, 112, -108], 3, 4, Palette.PAPER)
+	b.line([-44, -116, 24, -130, 70, -130], 3, 7, Palette.PAPER)
+	b.rake(Block.pts([-46, -78, 34, -60, 78, -64, 86, -80, 30, -78, -46, -92]), 0.12, 7, 3.5, Palette.PAPER, 0.6, 24)
+	for r in [[-24, -124, -20, -72], [36, -138, 40, -54], [66, -140, 70, -56]]:
+		b.line(r, 5, 5, Palette.PAPER)
+	# fork it swings on, up over the side
+	b.slab([-10, -104, 8, -106, 12, -62, 22, -48, -8, -46, -12, -66], Palette.PAPER, 6)
+	b.blob([-10, -104, 0, -114, 12, -104, 10, -90, -8, -90], Palette.PAPER, 6)
+	b.fill(b.whittle(Block.pts([-4, -102, 4, -102, 5, -95, -3, -95]), true, 5, 1), Palette.INK)
+	# the hole, looking at you
+	b.blob([-114, -100, -106, -128, -88, -134, -72, -122, -68, -98, -76, -74, -92, -64, -108, -74], Palette.PAPER, 8)
+	b.blob([-104, -100, -98, -116, -88, -120, -79, -112, -77, -98, -83, -82, -92, -78, -101, -86], Palette.INK, 4)
+	# touch hole, still smoking black
+	b.line([54, -142, 50, -156, 58, -164], 6, 2)
+	# two shot to go with it
+	for at: Array in [[-92, 0, 20], [-118, 10, 18]]:
+		var ball := []
+		for i in 9:
+			ball.append(at[0] + cos(i * TAU / 9.0) * at[2])
+			ball.append(at[1] - 6 + sin(i * TAU / 9.0) * at[2])
+		b.blob(ball, Palette.INK, 5)
+		b.line([at[0] - 11, at[1] - 10, at[0] - 6, at[1] - 17, at[0] + 1, at[1] - 19], 2, 5, Palette.PAPER)

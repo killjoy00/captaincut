@@ -2,12 +2,12 @@ class_name Clement
 ## Lookout, 19. All neck and nose under a judge's wig that doesn't fit.
 
 const POSE := {
-	"pleased": {"tilt": 0.1, "drop": -8, "wig": 0.03, "wide": 1.0, "tall": 1.0, "lean": 0.05},
-	"angry": {"tilt": -0.06, "drop": -4, "wig": 0.12, "wide": 0.95, "tall": 1.12, "lean": 0.0},
-	"greedy": {"tilt": -0.16, "drop": 20, "wig": -0.03, "wide": 1.0, "tall": 0.88, "lean": 0.12},
-	"suspicious": {"tilt": 0.14, "drop": 6, "wig": -0.05, "wide": 0.92, "tall": 1.02, "lean": -0.12},
-	"hurt": {"tilt": 0.06, "drop": 44, "wig": 0.16, "wide": 0.94, "tall": 0.84, "lean": 0.0},
-	"lying": {"tilt": -0.05, "drop": -10, "wig": -0.12, "wide": 1.0, "tall": 1.06, "lean": -0.04},
+	"pleased": {"tilt": 0.1, "drop": -8, "wig": 0.03, "wide": 1.0, "tall": 1.0, "lean": 0.05, "aside": -16},
+	"angry": {"tilt": 0.26, "drop": -4, "wig": 0.1, "wide": 0.95, "tall": 1.12, "lean": 0.0, "aside": 0},
+	"greedy": {"tilt": -0.16, "drop": 20, "wig": -0.03, "wide": 1.0, "tall": 0.88, "lean": 0.12, "aside": -24},
+	"suspicious": {"tilt": 0.14, "drop": 6, "wig": -0.05, "wide": 0.92, "tall": 1.02, "lean": -0.12, "aside": -22},
+	"hurt": {"tilt": 0.06, "drop": 44, "wig": 0.16, "wide": 0.94, "tall": 0.84, "lean": 0.0, "aside": -10},
+	"lying": {"tilt": -0.05, "drop": -10, "wig": -0.12, "wide": 1.0, "tall": 1.06, "lean": -0.04, "aside": 0},
 }
 
 
@@ -21,7 +21,8 @@ static func body(b: Block, mood: String) -> void:
 	_wig_back(b)
 	b.xf = keep * Transform2D(0, Vector2(pose.wide, pose.tall), pose.lean, Vector2.ZERO)
 	_coat(b)
-	b.xf = keep * Transform2D(0, Vector2(1, 1), pose.lean, Vector2(0, pose.drop * 0.6))
+	b.xf = keep * Transform2D(0, Vector2(1, 1), pose.lean, Vector2(0, pose.drop * 0.6)) \
+			* Transform2D(0, Vector2(0, -130)) * Transform2D(pose.tilt * 0.7, Vector2.ZERO) * Transform2D(0, Vector2(0, 130))
 	# a long neck with a lump in it
 	b.blob([-36, -286, 34, -286, 36, -220, 50, -150, 34, -110, -34, -112, -48, -152, -34, -196, -52, -216, -36, -234], Palette.PAPER, 8)
 	b.wedges([34, -276, 36, -220, 48, -150], [6, -270, 10, -216, 18, -150], 14, 7)
@@ -32,12 +33,18 @@ static func body(b: Block, mood: String) -> void:
 	b.line([-6, -104, 0, -50], 3, 4)
 	b.line([-50, -130, -14, -116], 3, 4)
 	b.line([46, -134, 14, -114], 3, 5)
-	b.xf = neck
-	_face(b, mood)
+	# looks over his shoulder when he thinks they're talking about him
+	var head := neck * Transform2D(0, Vector2(-1 if mood == "suspicious" else 1, 1), 0, Vector2.ZERO)
+	b.xf = head
+	if mood == "angry":
+		_side(b)
+	else:
+		_face(b, mood)
 	b.xf = neck * _wig_slip(pose.wig)
 	_wig_front(b)
-	b.xf = neck
-	_nose(b)
+	if mood != "angry":
+		b.xf = head * Transform2D(0, Vector2(pose.aside * 1.3, 0))
+		_nose(b)
 	b.xf = keep
 
 
@@ -82,8 +89,35 @@ static func _face(b: Block, mood: String) -> void:
 	# spots
 	for p in [[-34, -318], [-24, -306], [-40, -304], [42, -352], [30, -340], [-14, -290], [36, -324]]:
 		b.fill(b.whittle(Block.curve(Block.pts([p[0] - 5, p[1], p[0], p[1] - 5, p[0] + 5, p[1], p[0], p[1] + 5])), true, 5, 1), Palette.BRICK, Block.SLIP_RED * 0.5)
+	b.face_aside(POSE[mood].aside, 96)
 	_eyes(b, mood)
 	_mouth(b, mood)
+	b.face_front()
+
+
+## Side on, nose in the air, eyes shut.
+static func _side(b: Block) -> void:
+	var skull := [-66, -458, 0, -476, 70, -456, 84, -400, 78, -330, 60, -280, 40, -240, -6, -236, -34, -250, -56, -256, -68, -272, -62, -286, -80, -298, -84, -312, -122, -322, -180, -318, -166, -346, -132, -378, -92, -398, -82, -412, -88, -432]
+	b.blob(skull, Palette.PAPER, 9)
+	b.fill(b.whittle(Block.pts([84, -410, 78, -330, 60, -280, 40, -240, 14, -240, 34, -284, 44, -330, 52, -400]), true, 12, 2), Palette.INK)
+	b.wedges([52, -400, 44, -330, 32, -284], [22, -396, 18, -334, 10, -290], 9, 6)
+	b.wedges([-172, -320, -126, -322, -88, -312], [-150, -342, -118, -340, -84, -330], 9, 8)
+	b.line([-96, -318, -88, -332, -72, -330, -66, -314], 7, 3)
+	b.line([-126, -368, -112, -350], 5, 1)
+	for p in [[-34, -318], [-22, -306], [-42, -304], [-6, -322], [-16, -290]]:
+		b.fill(b.whittle(Block.curve(Block.pts([p[0] - 5, p[1], p[0], p[1] - 5, p[0] + 5, p[1], p[0], p[1] + 5])), true, 5, 1), Palette.BRICK, Block.SLIP_RED * 0.5)
+	b.line([-68, -396, -50, -386, -24, -392], 5, 8)
+	b.line([-60, -388, -66, -379], 3, 1)
+	b.line([-46, -386, -48, -376], 3, 1)
+	Face.brow(b, [-82, -426, -54, -446, -18, -430], 9, 5, 6, 7)
+	b.line([-62, -374, -44, -368, -26, -374], 2, 4)
+	# still talking
+	Face.gob(b, [-86, -296, -58, -300, -36, -290, -38, -274, -56, -266, -76, -272], [], 6)
+	b.slab([-88, -300, -72, -302, -72, -284, -84, -285], Palette.PAPER, 4)
+	b.slab([-70, -302, -57, -301, -59, -286, -69, -285], Palette.PAPER, 4)
+	b.line([-26, -304, -20, -282, -28, -264], 2, 5)
+	b.fill(Block.curve(Block.pts([-181, -321, -172, -306, -176, -292, -186, -292, -190, -305])), Palette.BLUE)
+	b.edge(Block.curve(Block.pts([-181, -321, -172, -306, -176, -292, -186, -292, -190, -305])), 4)
 
 
 static func _nose(b: Block) -> void:
@@ -221,7 +255,7 @@ static func hands(b: Block, mood: String) -> void:
 			_edge_hand(b, -128)
 			# pats the curls
 			_up(b, [[150, -96, 44], [246, -52, 46], [214, -146, 30]])
-			Hands.open(b, "clement", Vector2(200, -194), -0.45, 1, 0.1)
+			Hands.droop(b, Vector2(208, -196), -0.1)
 		"angry":
 			# one finger, for emphasis
 			_edge_hand(b, 124)

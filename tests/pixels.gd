@@ -3,6 +3,7 @@ extends SceneTree
 ## Counts the colors that really reach the screen, and compares silhouettes.
 
 const Sheet := preload("res://tools/sheet.gd")
+const Guide := preload("res://tools/guide.gd")
 
 var bad := 0
 
@@ -53,6 +54,8 @@ func _go() -> void:
 	var sheet := Sheet.new()
 	sheet.kind = "faces"
 	ok(_strays(await _print_off(sheet, sheet.sheet_size())) == 0, "eighteen faces have only the four colors")
+	var guide := Guide.new()
+	ok(_strays(await _print_off(guide, guide.sheet_size())) == 0, "style guide has only the four colors")
 	var black: Array[Image] = []
 	for who in Stars.ORDER:
 		var one := Sheet.new()
