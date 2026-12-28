@@ -6,16 +6,16 @@ const SCALE := {"ebbe": 0.94, "clement": 0.94, "nan": 0.9}
 const SEATS := {"ebbe": Vector2(322, 562), "clement": Vector2(1290, 562), "nan": Vector2(814, 562)}
 ## Where each thing was dropped, and how big it is. Back to front.
 const LOOT := {
-	"timber": [196, 742, 1.18], "medicine": [672, 706, 1.14], "gun": [1114, 726, 1.12],
-	"powder": [1510, 724, 1.2], "clock": [1508, 598, 0.9], "rum": [792, 752, 1.04],
-	"map": [600, 784, 1.2], "ruby": [418, 806, 1.05], "coins": [906, 814, 1.02], "silk": [1240, 772, 1.1],
+	"timber": [170, 752, 1.25], "medicine": [484, 706, 1.15], "gun": [1086, 712, 1.15],
+	"clock": [1806, 760, 1.15], "powder": [1598, 716, 1.15], "rum": [664, 812, 1.35],
+	"map": [858, 812, 1.2], "ruby": [418, 850, 1.3], "coins": [1150, 858, 1.12], "silk": [1400, 794, 1.15],
 }
-const CRATES: Array[Vector2] = [Vector2(268, 1034), Vector2(664, 1050), Vector2(1106, 1030), Vector2(1590, 1052)]
+const CRATES: Array[Vector2] = [Vector2(222, 1034), Vector2(590, 1040), Vector2(950, 1032), Vector2(1330, 1038)]
 ## Where a slip is pinned on the wall, how wide it may run, and who it points at.
 const SLIPS := {
-	"ebbe": [Vector2(614, 134), 262.0, Vector2(450, 292)],
-	"nan": [Vector2(832, 104), 590.0, Vector2(838, 136)],
-	"clement": [Vector2(1700, 322), 300.0, Vector2(1492, 262)],
+	"ebbe": [Vector2(612, 50), 300.0, Vector2(448, 286)],
+	"nan": [Vector2(842, 50), 620.0, Vector2(842, 146)],
+	"clement": [Vector2(1682, 180), 330.0, Vector2(1488, 262)],
 }
 const TILT: Array[float] = [0.012, -0.035, 0.018, 0.05]
 
@@ -51,16 +51,16 @@ func _ready() -> void:
 		Items.draw(b, what)
 		_front.append(b)
 	b = Block.new(31)
-	b.xf = Transform2D(0.03, Vector2(1412, 812))
+	b.xf = Transform2D(0.03, Vector2(0.86, 0.86), 0, Vector2(1640, 852))
 	Room.bell(b)
 	_front.append(b)
 	b = Block.new(32)
-	b.xf = Transform2D(-0.05, Vector2(1724, 712))
+	b.xf = Transform2D(-0.03, Vector2(1.08, 0.98), 0, Vector2(1716, 954))
 	Room.note(b, Words.all().note)
 	_front.append(b)
 	for i in 4:
 		b = Block.new(40 + i)
-		b.xf = Transform2D(TILT[i], CRATES[i])
+		b.xf = Transform2D(TILT[i], Vector2(0.84, 0.84), 0, CRATES[i])
 		Room.crate(b, i)
 		_front.append(b)
 

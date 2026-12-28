@@ -114,21 +114,35 @@ static func _sweep(b: Block, p: Vector2, q: Vector2, at: Vector2, s: float, col:
 	b.fill(hull, col)
 
 
-## Breaks a line into two rows of about the same length, if it needs two.
+## Breaks a line into as few rows as fit, about the same length each.
 static func wrap(text: String, size: float, room: float) -> PackedStringArray:
-	if width(text, size) <= room:
-		return PackedStringArray([text])
 	var all := text.split(" ")
-	var best := PackedStringArray([text])
+	for rows in range(1, all.size() + 1):
+		var best := _split(all, rows, size)
+		var widest := 0.0
+		for r in best:
+			widest = maxf(widest, width(r, size))
+		if widest <= room or rows == all.size():
+			return best
+	return PackedStringArray([text])
+
+
+static func _split(all: PackedStringArray, rows: int, size: float) -> PackedStringArray:
+	if rows == 1:
+		return PackedStringArray([" ".join(all)])
+	var best := PackedStringArray()
 	var least := INF
-	for i in range(1, all.size()):
-		var a := " ".join(all.slice(0, i))
-		var b := " ".join(all.slice(i))
-		var longest := maxf(width(a, size), width(b, size))
+	for i in range(1, all.size() - rows + 2):
+		var first := " ".join(all.slice(0, i))
+		var rest := _split(all.slice(i), rows - 1, size)
+		var longest := width(first, size)
+		for r in rest:
+			longest = maxf(longest, width(r, size))
 		# better to break where a sentence ends
-		if a.ends_with(".") or a.ends_with("?") or a.ends_with("!") or a.ends_with(","):
+		if first[-1] in ".?!,":
 			longest *= 0.8
 		if longest < least:
 			least = longest
-			best = PackedStringArray([a, b])
+			best = PackedStringArray([first])
+			best.append_array(rest)
 	return best

@@ -1,7 +1,7 @@
 extends Node2D
 ## The style guide, printed with the game's own blocks so it can't drift from it.
 
-const SIZE := Vector2i(2400, 2500)
+const SIZE := Vector2i(2400, 2860)
 const L := 80.0
 const R := 1250.0
 
@@ -28,6 +28,7 @@ func _draw() -> void:
 	_things()
 	_letters()
 	_move()
+	_look()
 	_never()
 
 
@@ -204,12 +205,36 @@ func _move() -> void:
 	b.stamp(self)
 
 
+## The same jug on a busy table and a bare one.
+func _look() -> void:
+	var b := Block.new(14)
+	_head(b, "look", Vector2(L, 2400))
+	for i in 2:
+		var x := L + i * 560
+		var box := [x, 2434, x + 480, 2430, x + 484, 2634, x - 3, 2638]
+		b.slab(box, Palette.PAPER, 8)
+		b.fill(b.whittle(Block.pts([x, 2434, x + 480, 2431, x + 482, 2528, x, 2530])), Palette.INK)
+		if i == 0:
+			b.rake(Block.pts([x + 6, 2440, x + 474, 2438, x + 474, 2522, x + 6, 2524]), 0.0, 7, 5, Palette.PAPER, 0.9, 160)
+			b.rake(Block.pts([x + 6, 2534, x + 474, 2534, x + 474, 2628, x + 6, 2630]), 0.0, 6, 5, Palette.INK, 0.9, 160)
+		var keep := b.xf
+		b.xf = Transform2D(0, Vector2(1.15, 1.15), 0, Vector2(x + 130, 2606))
+		Items.draw(b, "powder")
+		b.xf = Transform2D(0, Vector2(1.15, 1.15), 0, Vector2(x + 330, 2606))
+		Items.draw(b, "rum")
+		b.xf = keep
+		_say(b, t.line[i], Vector2(x + 210, 2686), 21)
+	for i in 3:
+		_say(b, t.look[i], Vector2(R, 2486 + i * 62), 22)
+	b.stamp(self)
+
+
 func _never() -> void:
 	var b := Block.new(12)
-	b.cut(b.whittle(Block.pts([L - 10, 2372, 2320, 2366]), false, 30, 2), 7, 11)
-	Letters.put(b, t.heads.never, Vector2(L, 2446), 32, Palette.BRICK)
+	b.cut(b.whittle(Block.pts([L - 10, 2732, 2320, 2726]), false, 30, 2), 7, 11)
+	Letters.put(b, t.heads.never, Vector2(L, 2806), 32, Palette.BRICK)
 	var x := L + 210
 	for row: String in t.never:
-		_say(b, row, Vector2(x, 2444), 19)
+		_say(b, row, Vector2(x, 2804), 19)
 		x += Letters.width(row, 19) + 54
 	b.stamp(self)

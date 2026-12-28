@@ -147,6 +147,10 @@ func _screen() -> void:
 			faces[table.mood[who]] = true
 			heard[table.line] = true
 			_flat(table._slip, "slip")
+			var box := Rect2(table._slip.points[0], Vector2.ZERO)
+			for p in table._slip.points:
+				box = box.expand(p)
+			ok(Rect2(30, 26, 1860, 530).encloses(box), "slip stays on the wall: " + table.line)
 		ok(faces.size() == 6, who + " goes through all six faces")
 		ok(heard.size() == 20, "%s gets through all twenty lines (%d)" % [who, heard.size()])
 	ok(table.star_at(Vector2(1700, 200)) == "", "a click on the wall does nothing")

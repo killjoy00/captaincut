@@ -4,7 +4,7 @@
   "heads": {
     "ink": "Four inks", "line": "The line", "cuts": "One cut for each material",
     "stars": "One shape for each star", "hands": "Nobody shares hands", "things": "Something wrong with every item",
-    "letters": "Lettering", "move": "Eight steps a second", "never": "Never"
+    "letters": "Lettering", "move": "Eight steps a second", "look": "Where to look", "never": "Never"
   },
   "inks": [
     ["Ink", "26 21 18", "Lines, wall, iron"],
@@ -20,5 +20,6 @@
   "letters": ["ABCDEFGHIJKLMNOPRSTUVWY", "abcdefghijklmnopqrstuvwxyz", "0123456789 .,'!?:-"],
   "say": "Powder's wet.",
   "move": ["Old face ducks", "New face jumps", "Lands"],
+  "look": ["People, loot and debt get the marks.", "Walls and tables get none.", "If it reads on a phone, it stays."],
   "never": ["Gradients, glow, gloss.", "Soft edges, round panels.", "Perfect symmetry.", "Heroic poses."]
 }

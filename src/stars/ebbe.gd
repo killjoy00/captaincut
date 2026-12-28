@@ -38,9 +38,9 @@ static func body(b: Block, mood: String) -> void:
 		b.line([-90, y, -52, y + 6], 3, 5)
 	var wrap := [-124, -188, -70, -196, 20, -194, 104, -198, 124, -178, 112, -150, 34, -132, -58, -130, -116, -150]
 	b.blob(wrap, Palette.PAPER, 9)
-	for i in 17:
-		var x := -110.0 + i * 13.4
-		var sag := sin((i + 0.5) / 17.0 * PI) * 13.0
+	for i in 10:
+		var x := -108.0 + i * 22.5
+		var sag := sin((i + 0.5) / 10.0 * PI) * 13.0
 		b.line([x, -184 + sag * 0.2, x + 9, -166 + sag * 0.7, x + 6, -148 + sag], 3, 6)
 	b.line([-112, -168, -40, -160, 40, -160, 108, -174], 3, 5)
 	b.xf = keep
@@ -72,7 +72,8 @@ static func _head(b: Block, mood: String) -> void:
 	if aside > 0.0:
 		_ear(b, -1, aside)
 	elif aside < 0.0:
-		_ear(b, 1, aside)
+		# wool out of this one, his hand is there instead
+		_ear(b, 1, aside, false)
 	b.face_aside(aside, 142)
 	# blue chin, shaved last week
 	var jaw := Block.curve(Block.pts([-120, -286, -84, -280, -56, -292, 0, -286, 50, -292, 84, -272, 118, -282, 120, -228, 90, -194, 20, -184, -60, -188, -116, -214, -130, -246]))
@@ -93,11 +94,11 @@ static func _head(b: Block, mood: String) -> void:
 		var x := -52.0 + i * 13.0
 		b.line([x, -544, x + b.rng.randf_range(-4, 4), -528], 3, 1)
 	# powder burn
-	for i in 46:
+	for i in 24:
 		var a := b.rng.randf() * TAU
 		var r := sqrt(b.rng.randf())
 		var p := Vector2(66 + cos(a) * 32 * r, -336 + sin(a) * 40 * r)
-		var s := b.rng.randf_range(1.6, 4.2)
+		var s := b.rng.randf_range(3.0, 5.5)
 		b.fill(PackedVector2Array([p + Vector2(-s, 0), p + Vector2(0, -s), p + Vector2(s, 1), p + Vector2(0, s)]), Palette.INK)
 	_eyes(b, mood)
 	# the nose, left then right then left again
@@ -130,7 +131,7 @@ static func _head(b: Block, mood: String) -> void:
 
 
 ## One ear, boxed flat, with the wool in it. It rides round as he turns.
-static func _ear(b: Block, side: int, aside: float) -> void:
+static func _ear(b: Block, side: int, aside: float, wool := true) -> void:
 	var keep := b.xf
 	var near := aside * side < 0.0
 	b.xf = b.xf * Transform2D(0, Vector2(aside * (0.5 if near else 0.4), 0))
@@ -146,7 +147,7 @@ static func _ear(b: Block, side: int, aside: float) -> void:
 			_wool(b, Vector2(106, -386), 0.0, 15, 44)
 		b.blob([86, -414, 108, -420, 118, -392, 112, -364, 96, -350, 82, -380], Palette.PAPER, 6)
 		b.line([98, -402, 108, -386, 100, -368], 4, 2)
-		if near:
+		if near and wool:
 			_wool(b, Vector2(98, -386), 0.0, 14, 46)
 	b.xf = keep
 
@@ -168,7 +169,7 @@ static func _side(b: Block) -> void:
 	b.wedges([86, -536, 100, -470, 104, -410, 98, -352, 114, -310, 122, -240], [52, -520, 72, -470, 78, -410, 74, -356, 88, -306, 90, -240], 26, 9)
 	for i in 9:
 		b.line([-46 + i * 13, -544, -46 + i * 13 + b.rng.randf_range(-4, 4), -526], 3, 1)
-	for i in 40:
+	for i in 22:
 		var p := Vector2(-22, -334) + Vector2.from_angle(b.rng.randf() * TAU) * Vector2(34, 34) * sqrt(b.rng.randf())
 		var s := b.rng.randf_range(1.6, 4.2)
 		b.fill(PackedVector2Array([p + Vector2(-s, 0), p + Vector2(0, -s), p + Vector2(s, 1), p + Vector2(0, s)]), Palette.INK)
@@ -188,12 +189,12 @@ static func _side(b: Block) -> void:
 	b.line([-54, -290, -46, -262, -54, -240], 2, 6)
 	b.blob([12, -418, 42, -426, 60, -396, 48, -358, 24, -346, 10, -376], Palette.PAPER, 7)
 	b.line([24, -408, 44, -396, 36, -370], 5, 2)
-	_wool(b, Vector2(34, -384), 0.4, 15, 50)
+	_wool(b, Vector2(40, -380), 0.3, 7, 62)
 
 
 static func _wool(b: Block, at: Vector2, way: float, count: int, reach: float) -> void:
 	# short greasy twists, each with its own idea
-	for i in count * 2:
+	for i in count:
 		var a := way + b.rng.randf_range(-1.3, 1.3)
 		var far := reach * b.rng.randf_range(0.35, 1.0)
 		var root := at + Vector2(cos(way) * -6, sin(a) * 20)
@@ -201,8 +202,8 @@ static func _wool(b: Block, at: Vector2, way: float, count: int, reach: float) -
 		var side := (tip - root).orthogonal().normalized() * b.rng.randf_range(-13, 13)
 		var t := [root.x, root.y, root.x + (tip.x - root.x) * 0.5 + side.x, root.y + (tip.y - root.y) * 0.5 + side.y,
 				tip.x, tip.y, tip.x - side.x * 0.7 - cos(a) * 9, tip.y - side.y * 0.7 - sin(a) * 9]
-		b.line(t, 17, 11)
-		b.line(t, 11, 6, Palette.PAPER)
+		b.line(t, 23, 15)
+		b.line(t, 15, 8, Palette.PAPER)
 
 
 static func _eyes(b: Block, mood: String) -> void:
@@ -323,7 +324,7 @@ static func hands(b: Block, mood: String) -> void:
 			Hands.open(b, "ebbe", Vector2(170, -338), -0.3, 1, 0.0, 4, true)
 		"hurt":
 			# hands under the table, onion left where it was
-			_onion(b, Vector2(96, 4), true)
+			_onion(b, Vector2(20, 4), true)
 		"lying":
 			# both hands flat, very still
 			_sleeve(b, [[-272, -70, 40], [-240, -14, 38], [-170, -6, 28]])

@@ -6,6 +6,8 @@ extends RefCounted
 ## How far each color plate slipped when the sheet was printed.
 const SLIP_RED := Vector2(5, -3)
 const SLIP_BLUE := Vector2(-4, 4)
+## Share of the shading marks that get cut. Lower is plainer.
+const BUSY := 0.5
 const LIGHT := Vector2(-0.55, -0.83)
 
 var points := PackedVector2Array()
@@ -214,6 +216,8 @@ func line(flat: Array, w0: float, w1: float, col := Palette.INK) -> void:
 func wedges(a: Array, b: Array, count: int, w: float, col := Palette.INK, ragged := 0.45) -> void:
 	var pa := curve(pts(a), false, 6) if a.size() > 4 else pts(a)
 	var pb := curve(pts(b), false, 6) if b.size() > 4 else pts(b)
+	count = maxi(roundi(count * BUSY), 2)
+	w *= 1.35
 	for i in count:
 		var t := (i + rng.randf_range(0.25, 0.75)) / count
 		var from := along(pa, t)
@@ -238,6 +242,7 @@ static func along(p: PackedVector2Array, t: float) -> Vector2:
 ## Long broken cuts that run alongside an edge, for anything round and soft.
 func follow(flat: Array, side: float, rows: int, gap: float, w: float, col := Palette.INK, cover := 0.75) -> void:
 	var p := curve(pts(flat), false, 6)
+	rows = maxi(roundi(rows * BUSY), 1)
 	for row in rows:
 		var out := PackedVector2Array()
 		var inset := side * gap * (row + 0.8) * rng.randf_range(0.9, 1.15)
@@ -257,6 +262,8 @@ func follow(flat: Array, side: float, rows: int, gap: float, w: float, col := Pa
 ## Broken parallel gouges across a shape. Used for shade, grain and wear.
 func rake(poly: PackedVector2Array, angle: float, gap: float, w: float, col: Color,
 		cover := 0.7, run := 70.0) -> void:
+	gap *= 1.0 / BUSY
+	w *= 1.35
 	var dir := Vector2.from_angle(angle)
 	var up := dir.orthogonal()
 	var lo := INF
@@ -295,6 +302,7 @@ func chips(poly: PackedVector2Array, count: int, size: float, col: Color) -> voi
 	var box := Rect2(poly[0], Vector2.ZERO)
 	for p in poly:
 		box = box.expand(p)
+	count = int(count * BUSY)
 	var made := 0
 	var tries := 0
 	while made < count and tries < count * 8:
