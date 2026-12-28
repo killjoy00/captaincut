@@ -4,12 +4,12 @@ class_name Room
 const TABLE_BACK := 562.0
 const TABLE_FRONT := 868.0
 
-# Three plain bands: dark wall, bare table, dark front. Nothing back here gets
+# Three plain bands: blue wall, bare table, dark front. Nothing back here gets
 # a mark it doesn't need, so people and loot are the only busy things.
 
 
 static func wall(b: Block) -> void:
-	b.fill(b.whittle(Block.pts([34, 30, 1888, 24, 1894, 580, 28, 586]), true, 30, 4), Palette.INK)
+	b.fill(b.whittle(Block.pts([34, 30, 1888, 24, 1894, 580, 28, 586]), true, 30, 4), Palette.BLUE)
 
 
 static func table(b: Block) -> void:

@@ -1,5 +1,6 @@
 class_name Face
-## Parts every face shares. Shapes and poses belong to each star.
+## Parts every face shares. Big plain shapes, small faces: one mark for each
+## feature, and the mood is in where the mark sits.
 
 const MOODS: Array[String] = ["pleased", "angry", "greedy", "suspicious", "hurt", "lying"]
 
@@ -7,68 +8,63 @@ const MOODS: Array[String] = ["pleased", "angry", "greedy", "suspicious", "hurt"
 static var shut := false
 
 
-## up and down are how far each lid opens, 0 to 1. slant tips the outer corner.
-static func eye(b: Block, c: Vector2, w: float, h: float, up: float, down: float,
-		look: Vector2, slant := 0.0, pupil := 7.0) -> void:
+## A flat piece of one color with no line round it.
+static func patch(b: Block, flat: Array, tint: Color, bent := false) -> void:
+	var p := Block.pts(flat)
+	if bent:
+		p = Block.curve(p)
+	# a knife can't nibble at something this small
+	b.fill(p if Block.area(p) < 900.0 else b.whittle(p, true, 16.0, 1.6), tint)
+
+
+static func dot(b: Block, at: Vector2, r: float, tint := Palette.INK) -> void:
+	var p := PackedVector2Array()
+	for i in 9:
+		p.append(at + Vector2.from_angle(i * TAU / 9.0 + 0.2) * r * b.rng.randf_range(0.92, 1.08))
+	b.fill(p, tint)
+
+
+## A closed eye is one cut. bend is how far the middle hangs.
+static func lid(b: Block, at: Vector2, w := 26.0, bend := 5.0) -> void:
+	b.line([at.x - w * 0.5, at.y, at.x, at.y + bend, at.x + w * 0.5, at.y - 1], 6, 8)
+
+
+## A bead.
+static func bead(b: Block, at: Vector2, r := 8.0) -> void:
 	if shut:
-		up = 0.05
-		down = 0.05
-	var hw := w * 0.5
-	var turn := Transform2D(slant, c)
-	var lid := Block.curve(PackedVector2Array([Vector2(-hw, 1), Vector2(-hw * 0.5, -h * up * 0.92),
-			Vector2(hw * 0.25, -h * up), Vector2(hw, 0)]), false, 4)
-	var under := Block.curve(PackedVector2Array([Vector2(-hw, 1), Vector2(-hw * 0.4, h * down * 0.9),
-			Vector2(hw * 0.45, h * down), Vector2(hw, 0)]), false, 3)
-	for i in lid.size():
-		lid[i] = turn * (lid[i] + Vector2(0, b.rng.randf_range(-0.8, 0.8)))
-	for i in under.size():
-		under[i] = turn * under[i]
-	var ball := lid.duplicate()
-	for i in range(under.size() - 2, 0, -1):
-		ball.append(under[i])
-	b.fill(ball, Palette.PAPER)
+		lid(b, at, r * 3.0, 1.0)
+	else:
+		dot(b, at, r)
+
+
+## A round eye with a pupil that can go anywhere in it. No pupil is a blind one.
+static func ball(b: Block, at: Vector2, r: float, look := Vector2.ZERO, pupil := 7.0) -> void:
+	if shut:
+		lid(b, at, r * 2.0, 2.0)
+		return
+	dot(b, at, r + 5.0)
+	dot(b, at, r, Palette.PAPER)
 	if pupil > 0.0:
-		var dot := PackedVector2Array()
-		for i in 9:
-			dot.append(turn * (look + Vector2.from_angle(i * TAU / 9.0 + 0.3) * pupil * b.rng.randf_range(0.9, 1.1)))
-		for part: PackedVector2Array in Geometry2D.intersect_polygons(dot, ball):
-			b.fill(part, Palette.INK)
-	# heavy top lid, thin bottom lid
-	lid.append(turn * Vector2(hw + 7, 4))
-	b.cut(lid, 5.0, 7.0)
-	b.cut(under, 2.0, 3.5)
+		dot(b, at + look, pupil)
 
 
-static func brow(b: Block, flat: Array, w0: float, w1: float, hairs := 7, hair := 11.0) -> void:
-	var p := Block.curve(Block.pts(flat), false, 4)
-	b.cut(p, w0, w1)
-	for i in hairs:
-		var t := (i + 0.5) / hairs
-		var at := Block.along(p, t)
-		var lean := lerpf(-0.6, 0.6, t) + b.rng.randf_range(-0.3, 0.3)
-		b.cut(PackedVector2Array([at, at + Vector2(lean, -1.0).normalized() * hair * b.rng.randf_range(0.7, 1.4)]), 4.5, 0.8)
+## Sweat, tears and a nose that runs, hanging from the top.
+static func drip(b: Block, at: Vector2, size := 1.0) -> void:
+	for k: Array in [[1.0, Palette.INK], [0.6, Palette.BLUE]]:
+		var r: float = 11.0 * size * k[0]
+		var mid := at + Vector2(0, 20.0 * size)
+		b.fill(PackedVector2Array([mid + Vector2(0, -r * 1.9), mid + Vector2(r, 0), mid + Vector2(r * 0.6, r), mid + Vector2(-r * 0.6, r), mid + Vector2(-r, 0)]), k[1])
 
 
-## An open mouth: black hole with whatever teeth are left, [x, width, height, from_top].
-static func gob(b: Block, flat: Array, teeth: Array, w := 5.0) -> void:
-	var hole := b.whittle(Block.curve(Block.pts(flat), true, 4), true, 12.0, 1.0)
-	b.fill(hole, Palette.INK)
+## An open mouth. Each tooth is [x, y, width, height] from its top left corner.
+static func gob(b: Block, flat: Array, teeth: Array, bent := true) -> void:
+	patch(b, flat, Palette.INK, bent)
 	for t: Array in teeth:
-		var x: float = t[0]
-		var top := -INF if t[3] else INF
-		var ys: Array[float] = []
-		for i in hole.size():
-			var p := hole[i]
-			var q := hole[(i + 1) % hole.size()]
-			if (p.x <= x) != (q.x <= x):
-				ys.append(p.lerp(q, (x - p.x) / (q.x - p.x)).y)
-		if ys.is_empty():
-			continue
-		top = ys.min() if t[3] else ys.max()
-		var d: float = t[2] if t[3] else -t[2]
-		var hw: float = t[1] * 0.5
-		var tooth := PackedVector2Array([Vector2(x - hw, top - signf(d) * 6), Vector2(x + hw, top - signf(d) * 6),
-				Vector2(x + hw * 0.8, top + d), Vector2(x - hw * 0.7, top + d * 0.85)])
-		for part: PackedVector2Array in Geometry2D.intersect_polygons(tooth, hole):
-			b.fill(part, Palette.PAPER)
-	b.edge(hole, w)
+		patch(b, [t[0], t[1], t[0] + t[2], t[1] - 1, t[0] + t[2] - 2, t[1] + t[3], t[0] + 1, t[1] + t[3] - 2], Palette.PAPER)
+
+
+## Three or so days without a razor.
+static func stubble(b: Block, box: Rect2, count: int) -> void:
+	for i in count:
+		var at := box.position + Vector2((i + b.rng.randf_range(0.1, 0.9)) / count, b.rng.randf()) * box.size
+		b.cut(PackedVector2Array([at, at + Vector2(1, 10)]), 5.5, 2.5)

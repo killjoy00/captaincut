@@ -7,7 +7,7 @@ extends RefCounted
 const SLIP_RED := Vector2(5, -3)
 const SLIP_BLUE := Vector2(-4, 4)
 ## Share of the shading marks that get cut. Lower is plainer.
-const BUSY := 0.5
+const BUSY := 0.3
 const LIGHT := Vector2(-0.55, -0.83)
 
 var points := PackedVector2Array()

@@ -21,7 +21,7 @@ func _draw() -> void:
 	b.cut(b.whittle(Block.pts([L - 10, 164, 2320, 158]), false, 30, 2), 12, 7)
 	_inks(b)
 	_line(b)
-	_cuts(b)
+	_marks(b)
 	b.stamp(self)
 	_stars()
 	_hands()
@@ -86,53 +86,31 @@ func _line(b: Block) -> void:
 			_say(b, rows[k], Vector2(R + 730, 330 + i * 92 + k * 36), 18)
 
 
-func _cuts(b: Block) -> void:
-	_head(b, "cuts", Vector2(L, 700))
+func _marks(b: Block) -> void:
+	_head(b, "marks", Vector2(L, 700))
 	for i in 6:
-		var x := L + i * 376
-		var box := [x, 734, x + 330, 730, x + 336, 930, x - 4, 934]
+		var keep := b.xf
+		b.xf = Transform2D(0, Vector2(3.2, 3.2), 0, Vector2(L + 120 + i * 376, 836))
 		match i:
-			0:
-				var p := b.slab(box, Palette.PAPER, 9)
-				b.rake(p, 0.02, 13, 5, Palette.INK, 0.7, 120)
-				b.blob([x + 180, 830, x + 214, 812, x + 252, 828, x + 216, 848], Palette.PAPER, 6)
-				b.line([x + 206, 830, x + 226, 829], 7, 4)
-			1:
-				b.slab(box, Palette.PAPER, 9)
-				b.wedges([x + 330, 742, x + 330, 924], [x + 190, 750, x + 210, 920], 17, 11)
-				b.follow([x + 20, 890, x + 110, 910, x + 230, 900], -1.0, 3, 11, 7)
-			2:
-				b.slab(box, Palette.INK, 9)
-				Ebbe._wool(b, Vector2(x + 160, 836), PI, 26, 120)
-				Ebbe._wool(b, Vector2(x + 180, 836), 0.0, 26, 120)
-			3:
-				b.slab(box, Palette.BRICK, 9)
-				for k in 6:
-					var a := x + 30 + k * 52
-					b.line([a, 742, a - 16 + k * 3, 830, a + 8 - k * 5, 924], 4, 8 + (k * 7) % 12)
-			4:
-				var p := b.slab(box, Palette.INK, 9)
-				b.line([x + 20, 768, x + 160, 756, x + 310, 762], 5, 12, Palette.PAPER)
-				b.rake(Block.pts([x + 20, 840, x + 316, 850, x + 316, 912, x + 20, 916]), 0.04, 13, 5, Palette.PAPER, 0.6, 50)
-				b.chips(p, 9, 6, Palette.PAPER)
-			5:
-				b.slab(box, Palette.INK, 9)
-				Clement._curl(b, Vector2(x + 90, 786), 46)
-				Clement._curl(b, Vector2(x + 214, 800), 52)
-				Clement._curl(b, Vector2(x + 128, 878), 50)
-				Clement._curl(b, Vector2(x + 262, 886), 42)
-		_say(b, t.cuts[i], Vector2(x, 980), 20)
+			0: Face.bead(b, Vector2.ZERO, 11)
+			1: Face.ball(b, Vector2.ZERO, 20, Vector2(7, 6), 8)
+			2: Face.ball(b, Vector2.ZERO, 20, Vector2.ZERO, 0)
+			3: Face.lid(b, Vector2.ZERO, 44, -12)
+			4: b.line([-36, -8, 0, 6, 36, -10], 13, 13)
+			5: Face.gob(b, [-34, -16, 34, -19, 36, 16, -36, 18], [[-26, -10, 15, 19], [-6, -11, 15, 19], [14, -11, 14, 19]], false)
+		b.xf = keep
+		_say(b, t.marks[i], Vector2(L + i * 376 + 40, 980), 20)
 
 
 func _stars() -> void:
 	var b := Block.new(5)
 	_head(b, "stars", Vector2(L, 1080))
 	b.stamp(self)
-	var show := [["ebbe", "angry"], ["ebbe", "hurt"], ["nan", "pleased"], ["clement", "lying"], ["clement", "angry"], ["nan", "angry"]]
+	var show := [["ebbe", "angry"], ["ebbe", "hurt"], ["nan", "pleased"], ["clement", "lying"], ["clement", "suspicious"], ["nan", "angry"]]
 	var seat := [0, 1, 2, 4, 5, 3]
 	var where := func(i: int) -> Transform2D: return Transform2D(0, Vector2(0.56, 0.56), 0, Vector2(250 + seat[i] * 362 + (seat[i] / 2) * 40, 1446))
 	for i in 6:
-		draw_colored_polygon(where.call(i) * PackedVector2Array([Vector2(-292, -590), Vector2(292, -590), Vector2(292, 0), Vector2(-292, 0)]), Palette.INK)
+		draw_colored_polygon(where.call(i) * PackedVector2Array([Vector2(-292, -590), Vector2(292, -590), Vector2(292, 0), Vector2(-292, 0)]), Palette.BLUE)
 	for i in 6:
 		Stars.body(show[i][0], show[i][1], where.call(i)).stamp(self)
 	for i in 6:
@@ -152,18 +130,15 @@ func _stars() -> void:
 func _hands() -> void:
 	var b := Block.new(7)
 	_head(b, "hands", Vector2(L, 1680))
-	b.xf = Transform2D(0, Vector2(L + 70, 1800))
-	Hands.open(b, "ebbe", Vector2(10, 10), -0.1, 1)
-	Hands.fist(b, "ebbe", Vector2(172, 0), 0.1, 1)
-	b.xf = Transform2D(0, Vector2(L + 470, 1800))
-	Hands.beg(b, Vector2(20, 20), 0.0)
-	Hands.fist(b, "nan", Vector2(170, 0), 0.0, 1)
-	b.xf = Transform2D(0, Vector2(L + 830, 1800))
-	Hands.droop(b, Vector2(20, 24), 0.0)
-	Hands.open(b, "clement", Vector2(130, 12), 0.2, 1)
+	b.xf = Transform2D(0, Vector2(0, 1800))
+	Hands.fist(b, Vector2(L + 60, 0), 0.0, 1.5)
+	Hands.flat(b, Vector2(L + 300, 0), 0.0, 1.4)
+	Hands.beg(b, Vector2(L + 510, 10), 0.0, 1.4)
+	Hands.point(b, Vector2(L + 750, 6), 0.0, 1.3)
+	Hands.spider(b, Vector2(L + 980, -10), 0.0, 1.4)
 	b.xf = Transform2D.IDENTITY
-	for i in 3:
-		_say(b, t.hands[i], Vector2(L + [10, 410, 780][i], 1912), 18)
+	for i in 5:
+		_say(b, t.hands[i], Vector2(L + [20, 240, 480, 710, 930][i], 1912), 18)
 	b.stamp(self)
 
 
@@ -197,7 +172,7 @@ func _move() -> void:
 		_say(b, t.move[i], Vector2(R + i * 360, 2316), 17)
 	for i in 3:
 		var at := Transform2D(0, Vector2(0.4, 0.4), 0, Vector2(R + 150 + i * 360, 2262))
-		draw_rect(Rect2(R + i * 360, 2044, 310, 218), Palette.INK)
+		draw_rect(Rect2(R + i * 360, 2044, 310, 218), Palette.BLUE)
 		var who := "nan"
 		at.origin.y += [9, -13, 4][i]
 		Stars.body(who, "greedy" if i == 0 else "suspicious", at, mini(i, 1)).stamp(self)
@@ -213,10 +188,10 @@ func _look() -> void:
 		var x := L + i * 560
 		var box := [x, 2434, x + 480, 2430, x + 484, 2634, x - 3, 2638]
 		b.slab(box, Palette.PAPER, 8)
-		b.fill(b.whittle(Block.pts([x, 2434, x + 480, 2431, x + 482, 2528, x, 2530])), Palette.INK)
+		b.fill(b.whittle(Block.pts([x, 2434, x + 480, 2431, x + 482, 2528, x, 2530])), Palette.BLUE)
 		if i == 0:
-			b.rake(Block.pts([x + 6, 2440, x + 474, 2438, x + 474, 2522, x + 6, 2524]), 0.0, 7, 5, Palette.PAPER, 0.9, 160)
-			b.rake(Block.pts([x + 6, 2534, x + 474, 2534, x + 474, 2628, x + 6, 2630]), 0.0, 6, 5, Palette.INK, 0.9, 160)
+			b.rake(Block.pts([x + 6, 2440, x + 474, 2438, x + 474, 2522, x + 6, 2524]), 0.0, 5, 5, Palette.INK, 0.9, 160)
+			b.rake(Block.pts([x + 6, 2534, x + 474, 2534, x + 474, 2628, x + 6, 2630]), 0.0, 4, 5, Palette.INK, 0.9, 160)
 		var keep := b.xf
 		b.xf = Transform2D(0, Vector2(1.15, 1.15), 0, Vector2(x + 130, 2606))
 		Items.draw(b, "powder")

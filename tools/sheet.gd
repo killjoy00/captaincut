@@ -31,7 +31,7 @@ func _moods(who: String) -> void:
 
 
 func _bust(who: String, mood: String, xf: Transform2D) -> void:
-	draw_colored_polygon(xf * PackedVector2Array([Vector2(-300, -590), Vector2(300, -590), Vector2(300, 0), Vector2(-300, 0)]), Palette.INK)
+	draw_colored_polygon(xf * PackedVector2Array([Vector2(-300, -590), Vector2(300, -590), Vector2(300, 0), Vector2(-300, 0)]), Palette.BLUE)
 	Stars.body(who, mood, xf).stamp(self)
 	draw_colored_polygon(xf * PackedVector2Array([Vector2(-300, 0), Vector2(300, 0), Vector2(300, 45), Vector2(-300, 45)]), Palette.PAPER)
 	Stars.hands(who, mood, xf).stamp(self)

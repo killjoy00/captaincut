@@ -9,6 +9,8 @@ Open the project and press play. Click a star to change their face and hear a li
 - `src/block.gd` is the carving tool. `src/letters.gd` is the alphabet.
 - `src/stars/` has one file per star. `src/items.gd` and `src/room.gd` draw the rest.
 
+After review the paper went from dirty yellow to bone, the wall went blue, and the faces became plain shapes. Keep those over what EXECUTION.md says.
+
 Checks (set `GODOT` if the binary isn't called `godot4`):
 
 ```bash

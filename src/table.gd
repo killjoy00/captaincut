@@ -3,19 +3,19 @@ extends Node2D
 
 const STEP := 1.0 / 8.0
 const SCALE := {"ebbe": 0.94, "clement": 0.94, "nan": 0.9}
-const SEATS := {"ebbe": Vector2(322, 562), "clement": Vector2(1290, 562), "nan": Vector2(814, 562)}
+const SEATS := {"ebbe": Vector2(288, 562), "clement": Vector2(1336, 562), "nan": Vector2(852, 562)}
 ## Where each thing was dropped, and how big it is. Back to front.
 const LOOT := {
-	"timber": [170, 752, 1.25], "medicine": [484, 706, 1.15], "gun": [1086, 712, 1.15],
-	"clock": [1806, 760, 1.15], "powder": [1598, 716, 1.15], "rum": [664, 812, 1.35],
-	"map": [858, 812, 1.2], "ruby": [418, 850, 1.3], "coins": [1150, 858, 1.12], "silk": [1400, 794, 1.15],
+	"timber": [170, 752, 1.25], "medicine": [572, 706, 1.15], "gun": [1112, 724, 1.0],
+	"clock": [1806, 760, 1.15], "powder": [1598, 716, 1.15], "rum": [716, 812, 1.35],
+	"map": [926, 826, 1.1], "ruby": [418, 850, 1.3], "coins": [1172, 858, 1.12], "silk": [1400, 794, 1.15],
 }
 const CRATES: Array[Vector2] = [Vector2(222, 1034), Vector2(590, 1040), Vector2(950, 1032), Vector2(1330, 1038)]
 ## Where a slip is pinned on the wall, how wide it may run, and who it points at.
 const SLIPS := {
-	"ebbe": [Vector2(612, 50), 300.0, Vector2(448, 286)],
-	"nan": [Vector2(842, 50), 620.0, Vector2(842, 146)],
-	"clement": [Vector2(1682, 180), 330.0, Vector2(1488, 262)],
+	"ebbe": [Vector2(636, 50), 300.0, Vector2(456, 256)],
+	"nan": [Vector2(790, 48), 440.0, Vector2(828, 160)],
+	"clement": [Vector2(1694, 180), 320.0, Vector2(1516, 262)],
 }
 const TILT: Array[float] = [0.012, -0.035, 0.018, 0.05]
 
@@ -146,7 +146,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var flea := Block.new(9)
 	flea.xf = Transform2D(0, Vector2(SCALE.clement, SCALE.clement), 0, SEATS.clement)
-	Clement.flea(flea, step)
+	Clement.flea(flea, step, Face.MOODS[mood.clement])
 	flea.stamp(self)
 	_front[0].stamp(self)
 	for who: String in SEATS:
