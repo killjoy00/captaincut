@@ -8,9 +8,9 @@
   },
   "inks": [
     ["Ink", "26 21 18", "Lines, wall, iron"],
-    ["Paper", "214 191 130", "Skin, wood, page"],
-    ["Brick", "160 66 42", "Cloth, stains, debt"],
-    ["Blue", "92 122 132", "Cloth, stubble, tin"]
+    ["Paper", "233 227 213", "Skin, wood, page"],
+    ["Brick", "170 58 42", "Cloth, stains, debt"],
+    ["Blue", "98 128 142", "Cloth, stubble, tin"]
   ],
   "slip": ["Red slips up and right.", "Blue slips down and left."],
   "line": ["No", "Yes", "Light", "Thin toward the light.", "Fat away from it.", "Two cuts, never parallel."],
