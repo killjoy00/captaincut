@@ -1,0 +1,25 @@
+{
+  "title": "Captain's Cut",
+  "sub": "How it looks",
+  "heads": {
+    "ink": "Four inks", "line": "The line", "marks": "One mark for each feature",
+    "stars": "One shape for each star", "hands": "Hands are lumps", "things": "Something wrong with every item",
+    "letters": "Lettering", "move": "Eight steps a second", "look": "Where to look", "never": "Never"
+  },
+  "inks": [
+    ["Ink", "26 21 18", "Lines, coats, iron"],
+    ["Paper", "233 227 213", "Skin, wood, page"],
+    ["Brick", "170 58 42", "Dresses, rum, debt"],
+    ["Blue", "98 128 142", "The wall, tin, tears"]
+  ],
+  "slip": ["Red slips up and right.", "Blue slips down and left."],
+  "line": ["No", "Yes", "Light", "Thin toward the light.", "Fat away from it.", "Two cuts, never parallel."],
+  "marks": ["Bead", "Ball", "Blind", "Shut", "Eyebrow", "Teeth"],
+  "stars": ["Ebbe. A block.", "Nan. A dumpling.", "Clement. A wig."],
+  "hands": ["Fist", "Flat", "Out", "Point", "Fidget"],
+  "letters": ["ABCDEFGHIJKLMNOPRSTUVWY", "abcdefghijklmnopqrstuvwxyz", "0123456789 .,'!?:-"],
+  "say": "Powder's wet.",
+  "move": ["Old face ducks", "New face jumps", "Lands"],
+  "look": ["Big bodies, small faces.", "Walls and tables get no marks.", "If it reads on a phone, it stays."],
+  "never": ["Gradients, glow, gloss.", "Soft edges, round panels.", "Perfect symmetry.", "Heroic poses."]
+}
